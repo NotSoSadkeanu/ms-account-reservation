@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 014-drop-client-full-name
+      author: ms-account-reservation
+      preConditions:
+        - onFail: HALT
+        - onError: HALT
+        - tableExists:
+            tableName: client
+        - columnExists:
+            tableName: client
+            columnName: full_name
+      changes:
+        - dropColumn:
+            tableName: client
+            columnName: full_name

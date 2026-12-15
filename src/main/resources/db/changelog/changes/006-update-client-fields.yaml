@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: 012-update-client-fields
+      author: ms-account-reservation
+      preConditions:
+        - onFail: HALT
+        - onError: HALT
+        - tableExists:
+            tableName: client
+        - not:
+            - columnExists:
+                tableName: client
+                columnName: first_name
+            - columnExists:
+                tableName: client
+                columnName: last_name
+            - columnExists:
+                tableName: client
+                columnName: middle_name
+      changes:
+        - addColumn:
+            tableName: client
+            columns:
+              - column:
+                  name: first_name
+                  type: VARCHAR(255)
+              - column:
+                  name: last_name
+                  type: VARCHAR(255)
+              - column:
+                  name: middle_name
+                  type: VARCHAR(255)

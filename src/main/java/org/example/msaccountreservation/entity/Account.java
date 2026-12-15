@@ -43,7 +43,10 @@ public class Account {
     private AccountStatus status;
 
     @Builder
-    public Account(String accountType, String currencyCode, Client client, AccountStatus status) {
+    public Account(String accountType,
+                   String currencyCode,
+                   Client client,
+                   AccountStatus status) {
         this.accountType = accountType;
         this.currencyCode = currencyCode;
         this.client = client;

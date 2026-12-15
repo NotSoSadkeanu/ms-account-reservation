@@ -38,3 +38,6 @@ out/
 
 *.hprof
 heapdump*
+*.http
+.postman/
+postman/

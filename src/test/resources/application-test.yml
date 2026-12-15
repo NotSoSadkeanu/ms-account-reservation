@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/account_reservation_clean_test
+    username: renatashabanova
+    password: ${TEST_DATABASE_PASSWORD}

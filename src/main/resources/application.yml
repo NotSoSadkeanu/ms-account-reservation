@@ -21,7 +21,7 @@ spring:
 management:
   endpoint:
     heapdump:
-     access: read-only
+      access: read-only
 
   server:
     port: 8081

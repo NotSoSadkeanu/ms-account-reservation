@@ -31,14 +31,8 @@ public class Client {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    @Column(name = "first_name")
-    private String firstName;
-
-    @Column(name = "last_name")
-    private String lastName;
-
-    @Column(name = "middle_name")
-    private String middleName;
+    @Column(name = "full_name")
+    private String fullName;
 
     @Column(name = "citizenship")
     private String citizenship;
@@ -63,18 +57,14 @@ public class Client {
     private ClientStatus status;
 
     @Builder
-    public Client(String firstName,
-                  String lastName,
-                  String middleName,
+    public Client(String fullName,
                   String citizenship,
                   String clientType,
                   String documentNumber,
                   String documentSeries,
                   String documentType,
                   Long mdmId) {
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.middleName = middleName;
+        this.fullName = fullName;
         this.citizenship = citizenship;
         this.clientType = clientType;
         this.documentNumber = documentNumber;

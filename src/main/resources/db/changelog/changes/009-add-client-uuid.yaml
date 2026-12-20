@@ -3,7 +3,7 @@ databaseChangeLog:
       id: 015-add-client-uuid
       author: ms-account-reservation
       preConditions:
-        - onFail: HALT
+        - onFail: MARK_RAN
         - onError: HALT
         - tableExists:
             tableName: client

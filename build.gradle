@@ -37,6 +37,11 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    implementation 'org.mapstruct:mapstruct:1.6.3'
+
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+    annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
 }
 
 openApiGenerate {
@@ -49,17 +54,17 @@ openApiGenerate {
     modelPackage.set("org.example.msaccountreservation.dto")
 
     configOptions.set([
-            interfaceOnly: "true",
-            useSpringBoot3: "true",
-            useTags: "true",
-            useResponseEntity: "true",
-            requestMappingMode: "api_interface",
-            skipDefaultInterface: "true",
-            useBeanValidation: "true",
-            openApiNullable: "false",
-            annotationLibrary: "none",
-            documentationProvider: "none",
-            useSwaggerUI: "false",
+            interfaceOnly          : "true",
+            useSpringBoot3         : "true",
+            useTags                : "true",
+            useResponseEntity      : "true",
+            requestMappingMode     : "api_interface",
+            skipDefaultInterface   : "true",
+            useBeanValidation      : "true",
+            openApiNullable        : "false",
+            annotationLibrary      : "none",
+            documentationProvider  : "none",
+            useSwaggerUI           : "false",
             hideGenerationTimestamp: "true"
     ])
 

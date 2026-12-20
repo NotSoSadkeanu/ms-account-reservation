@@ -104,8 +104,7 @@ class ClientIntegrationTest {
     @Test
     void findClient_whenClientIdExists() throws Exception {
         Client client = Client.builder()
-                .firstName("Ivan")
-                .lastName("Ivanov")
+                .fullName("Ivanov Ivan")
                 .mdmId(System.currentTimeMillis())
                 .build();
         client.setStatus(ClientStatus.ACTIVE);
@@ -134,16 +133,15 @@ class ClientIntegrationTest {
         long baseMdmId = System.currentTimeMillis();
         String lastName = "Petrov" + baseMdmId;
         Client client1 = Client.builder()
-                .firstName("Pavel")
-                .lastName(lastName)
+                .fullName(lastName + " Pavel")
                 .mdmId(baseMdmId)
                 .build();
         client1.setStatus(ClientStatus.ACTIVE);
         clientRepository.save(client1);
+        Client saved = clientRepository.findById(client1.getId()).orElseThrow();
 
         Client client2 = Client.builder()
-                .firstName("Ivan")
-                .lastName("Ivanov")
+                .fullName("Ivanov Ivan")
                 .mdmId(baseMdmId + 1)
                 .build();
         client2.setStatus(ClientStatus.ACTIVE);
@@ -169,8 +167,7 @@ class ClientIntegrationTest {
     @Test
     void updateClient_whenClientIdExists() throws Exception {
         Client client = Client.builder()
-                .firstName("Andrey")
-                .lastName("Petrov")
+                .fullName("Petrov Andrey")
                 .mdmId(System.currentTimeMillis())
                 .build();
         client.setStatus(ClientStatus.ACTIVE);
@@ -192,9 +189,7 @@ class ClientIntegrationTest {
                 .andExpect(jsonPath("$.middleName").value("Ivanovich"));
 
         Client updatedClient = clientRepository.findById(savedClient.getId()).orElseThrow();
-        assertEquals("Ivan", updatedClient.getFirstName());
-        assertEquals("Ivanov", updatedClient.getLastName());
-        assertEquals("Ivanovich", updatedClient.getMiddleName());
+        assertEquals("Ivanov Ivan Ivanovich", updatedClient.getFullName());
     }
 
     @Test
@@ -218,8 +213,7 @@ class ClientIntegrationTest {
     @Test
     void deleteClient_whenClientExistsAndHasNoActiveAccounts() throws Exception {
         Client client = Client.builder()
-                .firstName("Pavel")
-                .lastName("Petrov")
+                .fullName("Petrov Pavel")
                 .mdmId(System.currentTimeMillis())
                 .build();
         client.setStatus(ClientStatus.ACTIVE);
@@ -228,13 +222,15 @@ class ClientIntegrationTest {
                 .andExpect(status().isNoContent());
         Client deletedClient = clientRepository.findById(savedClient.getId()).orElseThrow();
         assertEquals(ClientStatus.DELETED, deletedClient.getStatus());
+        mockMvc.perform(get("/api/v1/clients/{clientId}", savedClient.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("DELETED"));
     }
 
     @Test
     void deleteClient_whenClientHasActiveAccounts() throws Exception {
         Client client = Client.builder()
-                .firstName("Ivan")
-                .lastName("Petrov")
+                .fullName("Petrov Ivan")
                 .mdmId(System.currentTimeMillis())
                 .build();
 
@@ -259,8 +255,7 @@ class ClientIntegrationTest {
     @Test
     void checkClientExists_whenClientExists() throws Exception {
         Client client = Client.builder()
-                .firstName("Pavel")
-                .lastName("Petrov")
+                .fullName("Petrov Andrey")
                 .mdmId(System.currentTimeMillis())
                 .build();
         client.setStatus(ClientStatus.ACTIVE);
@@ -278,5 +273,148 @@ class ClientIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.exists").value(false))
                 .andExpect(jsonPath("$.status").value(nullValue()));
+    }
+
+    @Test
+    void createClient_whenMiddleNameIsMissing_succeeds() throws Exception {
+        long mdmId = System.currentTimeMillis();
+
+        String requestBody = """
+            {
+                "mdmId": %d,
+                "firstName": "Ivan",
+                "lastName": "Ivanov"
+            }
+            """.formatted(mdmId);
+
+        var result = mockMvc.perform(
+                        post("/api/v1/clients")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(requestBody)
+                )
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.firstName").value("Ivan"))
+                .andExpect(jsonPath("$.lastName").value("Ivanov"))
+                .andExpect(jsonPath("$.status").value("ACTIVE"))
+                .andReturn();
+
+        String clientId = com.jayway.jsonpath.JsonPath.read(
+                result.getResponse().getContentAsString(),
+                "$.id"
+        );
+
+        Client savedClient = clientRepository.findById(UUID.fromString(clientId))
+                .orElseThrow();
+
+        assertEquals("Ivanov Ivan", savedClient.getFullName());
+    }
+
+    @Test
+    void updateClient_whenMiddleNameIsNull_clearsMiddleName() throws Exception {
+        Client client = Client.builder()
+                .fullName("Ivanov Ivan Ivanovich")
+                .mdmId(System.currentTimeMillis())
+                .build();
+
+        client.setStatus(ClientStatus.ACTIVE);
+
+        Client savedClient = clientRepository.save(client);
+
+        String requestBody = """
+            {
+                "firstName": "Ivan",
+                "lastName": "Ivanov",
+                "middleName": null
+            }
+            """;
+
+        mockMvc.perform(put("/api/v1/clients/{clientId}", savedClient.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.firstName").value("Ivan"))
+                .andExpect(jsonPath("$.lastName").value("Ivanov"))
+                .andExpect(jsonPath("$.middleName").value(nullValue()));
+
+        Client updatedClient = clientRepository.findById(savedClient.getId())
+                .orElseThrow();
+
+        assertEquals("Ivanov Ivan", updatedClient.getFullName());
+    }
+
+    @Test
+    void updateClient_whenMiddleNameIsMissing_returnsBadRequest() throws Exception {
+        Client client = Client.builder()
+                .fullName("Ivanov Ivan Ivanovich")
+                .mdmId(System.currentTimeMillis())
+                .build();
+
+        client.setStatus(ClientStatus.ACTIVE);
+
+        Client savedClient = clientRepository.save(client);
+
+        String requestBody = """
+            {
+                "firstName": "Petr",
+                "lastName": "Petrov"
+            }
+            """;
+
+        mockMvc.perform(put("/api/v1/clients/{clientId}", savedClient.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+
+        Client unchangedClient = clientRepository.findById(savedClient.getId())
+                .orElseThrow();
+
+        assertEquals("Ivanov Ivan Ivanovich", unchangedClient.getFullName());
+    }
+
+    @Test
+    void findClient_whenClientHasHyphenatedLastNameAndDeletedStatus()
+            throws Exception {
+
+        Client client = Client.builder()
+                .fullName("Ivanov-Petrov Ivan Ivanovich")
+                .mdmId(System.currentTimeMillis())
+                .build();
+
+        client.setStatus(ClientStatus.DELETED);
+
+        Client savedClient = clientRepository.save(client);
+
+        mockMvc.perform(get("/api/v1/clients/{clientId}", savedClient.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lastName").value("Ivanov-Petrov"))
+                .andExpect(jsonPath("$.firstName").value("Ivan"))
+                .andExpect(jsonPath("$.middleName").value("Ivanovich"))
+                .andExpect(jsonPath("$.status").value("DELETED"));
+    }
+
+    @Test
+    void getClients_whenFilteredByHyphenatedLastName_returnsMatchingClient()
+            throws Exception {
+
+        long mdmId = System.currentTimeMillis();
+        String lastName = "Ivanov-Petrov-" + mdmId;
+
+        Client client = Client.builder()
+                .fullName(lastName + " Ivan Ivanovich")
+                .mdmId(mdmId)
+                .build();
+
+        client.setStatus(ClientStatus.ACTIVE);
+        clientRepository.save(client);
+
+        mockMvc.perform(get("/api/v1/clients")
+                        .param("page", "0")
+                        .param("size", "10")
+                        .param("lastName", lastName))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].lastName").value(lastName))
+                .andExpect(jsonPath("$.content[0].firstName").value("Ivan"))
+                .andExpect(jsonPath("$.content[0].middleName").value("Ivanovich"));
     }
 }

@@ -1,5 +1,6 @@
 package org.example.msaccountreservation.controller;
 
+import lombok.RequiredArgsConstructor;
 import org.example.msaccountreservation.api.ClientsApi;
 import org.example.msaccountreservation.dto.*;
 import org.example.msaccountreservation.service.ClientService;
@@ -10,12 +11,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 @RestController
+@RequiredArgsConstructor
 public class ClientsController implements ClientsApi {
     private final ClientService clientService;
-
-    public ClientsController(ClientService clientService) {
-        this.clientService = clientService;
-    }
 
     @Override
     public ResponseEntity<ClientExistsResponse> checkClientExists(UUID clientId) {

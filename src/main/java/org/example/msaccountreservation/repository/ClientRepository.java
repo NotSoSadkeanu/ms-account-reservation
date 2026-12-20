@@ -15,7 +15,7 @@ public interface ClientRepository extends JpaRepository<Client, UUID> {
     @Query("""
             SELECT c
             FROM Client c
-            WHERE (:lastName IS NULL OR c.lastName = :lastName)
+            WHERE (:lastName IS NULL OR LOWER(c.fullName) LIKE LOWER(CONCAT (:lastName, ' %')))
               AND (:mdmId IS NULL OR c.mdmId = :mdmId)
             """)
     Page<Client> findByFilters(

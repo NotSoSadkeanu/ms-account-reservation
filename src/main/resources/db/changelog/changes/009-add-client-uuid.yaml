@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 015-add-client-uuid
+      author: ms-account-reservation
+      preConditions:
+        - onFail: MARK_RAN
+        - onError: HALT
+        - tableExists:
+            tableName: client
+        - columnExists:
+            tableName: client
+            columnName: id
+      changes:
+        - addDefaultValue:
+            tableName: client
+            columnName: id
+            columnDataType: UUID
+            defaultValueComputed: gen_random_uuid()

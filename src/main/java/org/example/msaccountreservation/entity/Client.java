@@ -2,9 +2,11 @@ package org.example.msaccountreservation.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.SourceType;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.annotations.Generated;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -16,8 +18,9 @@ import java.util.UUID;
 @Table(name = "client")
 public class Client {
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id")
+    @Generated
+    @ColumnDefault("gen_random_uuid()")
+    @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
     @CreationTimestamp(source = SourceType.DB)
@@ -46,17 +49,27 @@ public class Client {
     @Column(name = "document_type")
     private String documentType;
 
-    @Column(name = "mdm_code")
-    private Long mdmCode;
+    @Column(name = "mdm_id")
+    private Long mdmId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 10)
+    private ClientStatus status;
 
     @Builder
-    public Client(String fullName, String citizenship, String clientType, String documentNumber, String documentSeries, String documentType, Long mdmCode) {
+    public Client(String fullName,
+                  String citizenship,
+                  String clientType,
+                  String documentNumber,
+                  String documentSeries,
+                  String documentType,
+                  Long mdmId) {
         this.fullName = fullName;
         this.citizenship = citizenship;
         this.clientType = clientType;
         this.documentNumber = documentNumber;
         this.documentSeries = documentSeries;
         this.documentType = documentType;
-        this.mdmCode = mdmCode;
+        this.mdmId = mdmId;
     }
 }

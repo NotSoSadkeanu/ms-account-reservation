@@ -14,3 +14,15 @@ databaseChangeLog:
   - include:
       file: changes/004-add-audit-columns.yaml
       relativeToChangelogFile: true
+
+  - include:
+      file: changes/005-add-client-status.yaml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/007-rename-mdm-code-to-mdm-id.yaml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/009-add-client-uuid.yaml
+      relativeToChangelogFile: true

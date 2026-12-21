@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: 013-rename-mdm-code-to-mdm-id
+      author: ms-account-reservation
+      preConditions:
+        - onFail: HALT
+        - onError: HALT
+        - tableExists:
+            tableName: client
+        - columnExists:
+            tableName: client
+            columnName: mdm_code
+        - not:
+            - columnExists:
+                tableName: client
+                columnName: mdm_id
+      changes:
+        - renameColumn:
+            tableName: client
+            oldColumnName: mdm_code
+            newColumnName: mdm_id
+            columnDataType: BIGINT

@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011-add-client-status
+      author: ms-account-reservation
+
+      preConditions:
+        - onFail: HALT
+        - onError: HALT
+        - tableExists:
+            tableName: client
+        - not:
+            - columnExists:
+                tableName: client
+                columnName: status
+
+      changes:
+        - addColumn:
+            tableName: client
+            columns:
+              - column:
+                  name: status
+                  type: VARCHAR(10)
+                  defaultValue: ACTIVE
+                  constraints:
+                    nullable: false
